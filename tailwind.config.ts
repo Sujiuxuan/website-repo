@@ -1,0 +1,173 @@
+import type { Config } from 'tailwindcss';
+
+const config: Config = {
+  content: [
+    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        border: 'var(--color-border)',
+        'border-strong': 'var(--color-border-strong)',
+        background: 'var(--color-bg)',
+        'background-elevated': 'var(--color-bg-elevated)',
+        'background-muted': 'var(--color-bg-muted)',
+        foreground: 'var(--color-fg)',
+        'foreground-muted': 'var(--color-fg-muted)',
+        'foreground-subtle': 'var(--color-fg-subtle)',
+        primary: {
+          DEFAULT: 'var(--color-primary)',
+          hover: 'var(--color-primary-hover)',
+          muted: 'var(--color-primary-muted)',
+        },
+        success: {
+          DEFAULT: 'var(--color-success)',
+          bg: 'var(--color-success-bg)',
+        },
+        warning: {
+          DEFAULT: 'var(--color-warning)',
+          bg: 'var(--color-warning-bg)',
+        },
+        error: {
+          DEFAULT: 'var(--color-error)',
+          bg: 'var(--color-error-bg)',
+        },
+      },
+      fontFamily: {
+        sans: ['var(--font-sans)'],
+        mono: ['var(--font-mono)'],
+        serif: ['var(--font-serif)'],
+      },
+      fontSize: {
+        'prose-base': ['1rem', { lineHeight: '1.75', letterSpacing: '-0.01em' }],
+        'prose-lg': ['1.125rem', { lineHeight: '1.78', letterSpacing: '-0.01em' }],
+      },
+      spacing: {
+        'unit': 'var(--space-unit)',
+      },
+      borderRadius: {
+        'sm': 'var(--radius-sm)',
+        'md': 'var(--radius-md)',
+        'lg': 'var(--radius-lg)',
+      },
+      boxShadow: {
+        'sm': 'var(--shadow-sm)',
+        'md': 'var(--shadow-md)',
+        'lg': 'var(--shadow-lg)',
+      },
+      transitionDuration: {
+        'fast': '120ms',
+        'normal': '200ms',
+      },
+      transitionTimingFunction: {
+        'default': 'ease',
+      },
+      maxWidth: {
+        'prose': 'var(--container-narrow)',
+        'wide': 'var(--container-wide)',
+        'full': 'var(--container-full)',
+      },
+      typography: (theme: any) => ({
+        DEFAULT: {
+          css: {
+            '--tw-prose-body': theme('colors.foreground'),
+            '--tw-prose-headings': theme('colors.foreground'),
+            '--tw-prose-lead': theme('colors.foreground-muted'),
+            '--tw-prose-links': theme('colors.primary'),
+            '--tw-prose-bold': theme('colors.foreground'),
+            '--tw-prose-counters': theme('colors.foreground-subtle'),
+            '--tw-prose-bullets': theme('colors.foreground-subtle'),
+            '--tw-prose-hr': theme('colors.border'),
+            '--tw-prose-quotes': theme('colors.foreground'),
+            '--tw-prose-quote-borders': theme('colors.primary'),
+            '--tw-prose-captions': theme('colors.foreground-muted'),
+            '--tw-prose-code': theme('colors.primary'),
+            '--tw-prose-pre-code': theme('colors.foreground'),
+            '--tw-prose-pre-bg': theme('colors.background-muted'),
+            '--tw-prose-th-borders': theme('colors.border'),
+            '--tw-prose-td-borders': theme('colors.border'),
+            maxWidth: 'none',
+            fontSize: theme('fontSize.prose-base')[0],
+            lineHeight: theme('fontSize.prose-base')[1].lineHeight,
+            letterSpacing: theme('fontSize.prose-base')[1].letterSpacing,
+            p: { marginTop: '1.25em', marginBottom: '1.25em' },
+            'h2, h3, h4': { scrollMarginTop: '6rem' },
+            code: {
+              fontWeight: '500',
+              fontSize: '0.9em',
+              padding: '0.125em 0.375em',
+              borderRadius: '0.25rem',
+            },
+            'code::before': { content: '""' },
+            'code::after': { content: '""' },
+            pre: {
+              backgroundColor: theme('colors.background-muted'),
+              borderRadius: theme('borderRadius.lg'),
+              padding: '1rem 1.25rem',
+              overflowX: 'auto',
+              marginTop: '1.5em',
+              marginBottom: '1.5em',
+            },
+            'pre code': {
+              backgroundColor: 'transparent',
+              padding: 0,
+              fontSize: '0.875rem',
+              lineHeight: '1.7',
+            },
+            blockquote: {
+              borderLeftWidth: '4px',
+              paddingLeft: '1rem',
+              marginLeft: 0,
+              marginRight: 0,
+              fontStyle: 'italic',
+            },
+            'blockquote p:first-of-type::before': { content: 'none' },
+            'blockquote p:last-of-type::after': { content: 'none' },
+            a: {
+              textDecoration: 'underline',
+              textUnderlineOffset: '2px',
+              textDecorationThickness: '1px',
+              transition: 'color var(--transition-fast)',
+            },
+            'a:hover': { color: theme('colors.primary.hover') },
+            table: { fontSize: '0.875rem' },
+            th: { fontWeight: '600' },
+            'ul, ol': { paddingLeft: '1.5rem' },
+            li: { marginTop: '0.5em', marginBottom: '0.5em' },
+            'li > p': { marginTop: '0.5em', marginBottom: '0.5em' },
+            'h2 + *': { marginTop: '1.5rem' },
+            'h3 + *': { marginTop: '1rem' },
+          },
+        },
+        invert: {
+          css: {
+            '--tw-prose-body': theme('colors.foreground'),
+            '--tw-prose-headings': theme('colors.foreground'),
+            '--tw-prose-lead': theme('colors.foreground-muted'),
+            '--tw-prose-links': theme('colors.primary'),
+            '--tw-prose-bold': theme('colors.foreground'),
+            '--tw-prose-counters': theme('colors.foreground-subtle'),
+            '--tw-prose-bullets': theme('colors.foreground-subtle'),
+            '--tw-prose-hr': theme('colors.border'),
+            '--tw-prose-quotes': theme('colors.foreground'),
+            '--tw-prose-quote-borders': theme('colors.primary'),
+            '--tw-prose-captions': theme('colors.foreground-muted'),
+            '--tw-prose-code': theme('colors.primary'),
+            '--tw-prose-pre-code': theme('colors.foreground'),
+            '--tw-prose-pre-bg': theme('colors.background-muted'),
+            '--tw-prose-th-borders': theme('colors.border'),
+            '--tw-prose-td-borders': theme('colors.border'),
+          },
+        },
+      }),
+    },
+  },
+  plugins: [
+    require('@tailwindcss/typography'),
+  ],
+};
+
+export default config;

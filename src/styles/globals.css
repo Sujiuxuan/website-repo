@@ -1,0 +1,920 @@
+@import './variables.css';
+@import './layout.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Base Styles
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-prose-base);
+  line-height: 1.75;
+  color: var(--color-fg);
+  background-color: var(--color-bg);
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+/* ==========================================================================
+   Focus Styles (Accessibility)
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ==========================================================================
+   Selection Styles
+   ========================================================================== */
+
+::selection {
+  background-color: var(--color-primary-muted);
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] ::selection {
+  background-color: var(--color-primary-muted);
+  color: var(--color-primary-hover);
+}
+
+/* ==========================================================================
+   Scrollbar Styles
+   ========================================================================== */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-strong);
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-fg-subtle);
+}
+
+/* ==========================================================================
+   Typography Utilities
+   ========================================================================== */
+
+.prose {
+  @apply max-w-prose;
+}
+
+.prose h1 {
+  @apply text-3xl font-bold tracking-tight mb-6 mt-10 first:mt-0;
+}
+
+.prose h2 {
+  @apply text-2xl font-semibold tracking-tight mb-4 mt-10 pb-2 border-b border-border;
+}
+
+.prose h3 {
+  @apply text-xl font-semibold tracking-tight mb-3 mt-8;
+}
+
+.prose h4 {
+  @apply text-lg font-medium tracking-tight mb-2 mt-6;
+}
+
+.prose p {
+  @apply mb-6 leading-relaxed;
+}
+
+.prose a {
+  @apply underline underline-offset-2 decoration-1 transition-colors duration-fast;
+}
+
+.prose a:hover {
+  @apply text-primary-hover;
+}
+
+.prose code {
+  @apply font-mono text-sm bg-background-muted px-1.5 py-0.5 rounded-md;
+}
+
+.prose pre {
+  @apply bg-background-muted rounded-lg p-5 overflow-x-auto my-6;
+}
+
+.prose pre code {
+  @apply bg-transparent p-0 text-sm leading-loose;
+}
+
+.prose blockquote {
+  @apply border-l-4 border-primary pl-4 italic my-6 text-foreground-muted;
+}
+
+.prose ul, .prose ol {
+  @apply pl-6 mb-6 space-y-2;
+}
+
+.prose li {
+  @apply leading-relaxed;
+}
+
+.prose li > p {
+  @apply mb-2;
+}
+
+.prose table {
+  @apply w-full border-collapse mb-6 text-sm;
+}
+
+.prose th, .prose td {
+  @apply border border-border px-3 py-2 text-left;
+}
+
+.prose th {
+  @apply font-semibold bg-background-muted;
+}
+
+.prose hr {
+  @apply border-border my-10;
+}
+
+.prose img {
+  @apply rounded-lg my-6 max-w-full h-auto;
+}
+
+.prose figure {
+  @apply my-6;
+}
+
+.prose figcaption {
+  @apply text-center text-sm text-foreground-muted mt-2;
+}
+
+/* ==========================================================================
+   Code Block Enhancements
+   ========================================================================== */
+
+.code-block-wrapper {
+  @apply relative rounded-lg overflow-hidden bg-background-muted my-6;
+}
+
+.code-block-header {
+  @apply flex items-center justify-between px-4 py-2 bg-background-elevated border-b border-border;
+}
+
+.code-block-language {
+  @apply text-xs text-foreground-muted font-mono uppercase;
+}
+
+.code-block-copy {
+  @apply text-xs text-foreground-muted hover:text-foreground transition-colors px-2 py-1 rounded-md hover:bg-background-muted;
+}
+
+.code-block-copy.copied {
+  @apply text-success;
+}
+
+.code-block-content {
+  @apply p-4 overflow-x-auto;
+}
+
+.code-block-content code {
+  @apply bg-transparent p-0 text-sm leading-loose;
+}
+
+.code-block-content .line {
+  @apply flex min-w-full;
+}
+
+.code-block-content .line-number {
+  @apply w-8 text-right pr-4 text-foreground-subtle select-none border-r border-border;
+  user-select: none;
+}
+
+.code-block-content .line-content {
+  @apply flex-1 min-w-0 px-4;
+}
+
+.code-block-content .line.highlighted {
+  @apply bg-primary-muted;
+}
+
+.code-block-content .line.highlighted .line-number {
+  @apply text-primary font-medium;
+}
+
+/* ==========================================================================
+   Callout / Admonition Styles
+   ========================================================================== */
+
+.callout {
+  @apply relative rounded-lg p-4 my-6 border-l-4;
+}
+
+.callout-icon {
+  @apply absolute left-4 top-4 w-5 h-5 flex-shrink-0;
+}
+
+.callout-content {
+  @apply ml-10;
+}
+
+.callout-title {
+  @apply font-semibold mb-1;
+}
+
+.callout p:last-child {
+  @apply mb-0;
+}
+
+.callout-note {
+  @apply bg-primary-muted border-primary text-primary;
+}
+
+.callout-tip {
+  @apply bg-success-bg border-success text-success;
+}
+
+.callout-info {
+  @apply bg-primary-muted border-primary text-primary;
+}
+
+.callout-warning {
+  @apply bg-warning-bg border-warning text-warning;
+}
+
+.callout-danger,
+.callout-error {
+  @apply bg-error-bg border-error text-error;
+}
+
+/* ==========================================================================
+   Table of Contents
+   ========================================================================== */
+
+.toc {
+  @apply hidden lg:block fixed right-0 top-0 h-full pt-20 px-4 overflow-y-auto;
+  width: var(--toc-width);
+  max-height: calc(100vh - var(--header-height) - 2rem);
+}
+
+.toc-list {
+  @apply space-y-1 text-sm;
+}
+
+.toc-item {
+  @apply transition-colors duration-fast;
+}
+
+.toc-link {
+  @apply block px-2 py-1 rounded-md text-foreground-muted hover:text-foreground hover:bg-background-muted transition-colors duration-fast;
+}
+
+.toc-link.active {
+  @apply text-primary font-medium bg-primary-muted;
+}
+
+.toc-sublist {
+  @apply ml-4 mt-1 space-y-0.5 border-l border-border pl-2;
+}
+
+/* ==========================================================================
+   Sidebar Navigation
+   ========================================================================== */
+
+.sidebar {
+  @apply fixed left-0 top-0 z-[var(--z-sticky)] h-full bg-background-elevated border-r border-border transition-transform duration-normal ease-out;
+  width: var(--sidebar-width);
+  transform: translateX(0);
+}
+
+.sidebar.collapsed {
+  width: var(--sidebar-collapsed-width);
+}
+
+.sidebar.mobile-open {
+  @apply lg:hidden;
+  transform: translateX(0);
+}
+
+.sidebar-overlay {
+  @apply fixed inset-0 bg-black/50 z-[calc(var(--z-sticky)-1)] lg:hidden hidden;
+}
+
+.sidebar-header {
+  @apply flex items-center justify-between h-[var(--header-height)] px-4 border-b border-border;
+}
+
+.sidebar-content {
+  @apply flex-1 overflow-y-auto p-4;
+}
+
+.sidebar-section {
+  @apply mb-6;
+}
+
+.sidebar-section-title {
+  @apply text-xs font-semibold uppercase tracking-wider text-foreground-subtle mb-3 px-2;
+}
+
+.sidebar-item {
+  @apply relative;
+}
+
+.sidebar-link {
+  @apply flex items-center gap-3 px-2 py-2 rounded-md text-foreground-muted hover:text-foreground hover:bg-background-muted transition-colors duration-fast;
+}
+
+.sidebar-link.active {
+  @apply text-primary bg-primary-muted font-medium;
+}
+
+.sidebar-icon {
+  @apply w-5 h-5 flex-shrink-0;
+}
+
+.sidebar-label {
+  @apply truncate text-sm;
+}
+
+.sidebar-chevron {
+  @apply ml-auto w-4 h-4 text-foreground-subtle transition-transform duration-fast;
+}
+
+.sidebar-chevron.open {
+  @apply rotate-90;
+}
+
+.sidebar-children {
+  @apply overflow-hidden transition-all duration-fast;
+}
+
+.sidebar-children.closed {
+  @apply max-h-0 opacity-0;
+}
+
+.sidebar-children.open {
+  @apply max-h-96 opacity-100;
+}
+
+.sidebar-child-link {
+  @apply flex items-center gap-2 px-6 py-1.5 text-sm text-foreground-muted hover:text-foreground transition-colors duration-fast;
+}
+
+.sidebar-child-link.active {
+  @apply text-primary font-medium;
+}
+
+.sidebar-footer {
+  @apply absolute bottom-0 left-0 right-0 p-4 border-t border-border;
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.header {
+  @apply fixed top-0 left-0 right-0 z-[var(--z-sticky)] h-[var(--header-height)] bg-background/80 backdrop-blur-md border-b border-border;
+}
+
+.header-content {
+  @apply flex items-center justify-between h-full px-4 lg:px-6;
+}
+
+.header-left {
+  @apply flex items-center gap-4;
+}
+
+.header-logo {
+  @apply flex items-center gap-2 text-lg font-semibold text-foreground;
+}
+
+.header-center {
+  @apply flex-1 max-w-md mx-8 hidden md:block;
+}
+
+.header-right {
+  @apply flex items-center gap-2;
+}
+
+.header-action {
+  @apply p-2 rounded-md text-foreground-muted hover:text-foreground hover:bg-background-muted transition-colors duration-fast;
+}
+
+.header-action:focus-visible {
+  @apply outline-primary outline-2 outline-offset-2;
+}
+
+/* ==========================================================================
+   Search Modal
+   ========================================================================== */
+
+.search-modal {
+  @apply fixed inset-0 z-[var(--z-modal)] flex items-start justify-center pt-20;
+}
+
+.search-modal-backdrop {
+  @apply absolute inset-0 bg-black/50 backdrop-blur-sm;
+}
+
+.search-modal-content {
+  @apply relative w-full max-w-2xl mx-4 bg-background-elevated rounded-lg border border-border shadow-xl overflow-hidden animate-slide-down;
+}
+
+.search-input-wrapper {
+  @apply relative p-4 border-b border-border;
+}
+
+.search-input {
+  @apply w-full bg-background border border-border rounded-lg px-4 py-3 pl-12 text-foreground placeholder-foreground-subtle focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+}
+
+.search-input-icon {
+  @apply absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground-subtle;
+}
+
+.search-shortcut {
+  @apply absolute right-4 top-1/2 -translate-y-1/2 text-xs text-foreground-subtle font-mono;
+}
+
+.search-results {
+  @apply max-h-[60vh] overflow-y-auto;
+}
+
+.search-result-item {
+  @apply px-4 py-3 hover:bg-background-muted border-b border-border last:border-0 transition-colors duration-fast;
+}
+
+.search-result-title {
+  @apply font-medium text-foreground mb-1;
+}
+
+.search-result-snippet {
+  @apply text-sm text-foreground-muted line-clamp-2;
+}
+
+.search-result-meta {
+  @apply flex items-center gap-2 mt-1 text-xs text-foreground-subtle;
+}
+
+.search-empty {
+  @apply px-4 py-8 text-center text-foreground-muted;
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down var(--transition-normal) ease-out;
+}
+
+/* ==========================================================================
+   Theme Toggle
+   ========================================================================== */
+
+.theme-toggle {
+  @apply relative p-2 rounded-lg hover:bg-background-muted transition-colors duration-fast;
+}
+
+.theme-toggle-icon {
+  @apply w-5 h-5 text-foreground transition-opacity duration-fast;
+}
+
+.theme-toggle-icon.sun {
+  @apply hidden;
+}
+
+[data-theme="dark"] .theme-toggle-icon.sun {
+  @apply block;
+}
+
+[data-theme="dark"] .theme-toggle-icon.moon {
+  @apply hidden;
+}
+
+.theme-toggle:focus-visible {
+  @apply outline-primary outline-2 outline-offset-2;
+}
+
+/* ==========================================================================
+   Mobile Menu Button
+   ========================================================================== */
+
+.mobile-menu-btn {
+  @apply lg:hidden p-2 rounded-lg hover:bg-background-muted transition-colors duration-fast;
+}
+
+.mobile-menu-btn:focus-visible {
+  @apply outline-primary outline-2 outline-offset-2;
+}
+
+/* ==========================================================================
+   Card Components
+   ========================================================================== */
+
+.card {
+  @apply bg-background-elevated border border-border rounded-lg overflow-hidden transition-all duration-normal;
+}
+
+.card:hover {
+  @apply border-border-strong shadow-md;
+}
+
+.card-header {
+  @apply p-4 border-b border-border;
+}
+
+.card-title {
+  @apply font-semibold text-foreground;
+}
+
+.card-description {
+  @apply text-sm text-foreground-muted mt-1;
+}
+
+.card-content {
+  @apply p-4;
+}
+
+.card-footer {
+  @apply px-4 py-3 border-t border-border bg-background-muted flex items-center justify-between gap-2;
+}
+
+/* ==========================================================================
+   Button Components
+   ========================================================================== */
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-medium text-sm transition-all duration-fast focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-primary {
+  @apply bg-primary text-white hover:bg-primary-hover;
+}
+
+.btn-secondary {
+  @apply bg-background-elevated text-foreground border border-border hover:bg-background-muted hover:border-border-strong;
+}
+
+.btn-ghost {
+  @apply bg-transparent text-foreground hover:bg-background-muted;
+}
+
+.btn-link {
+  @apply bg-transparent text-primary hover:underline p-0;
+}
+
+.btn-sm {
+  @apply px-3 py-1.5 text-xs;
+}
+
+.btn-lg {
+  @apply px-6 py-3 text-base;
+}
+
+.btn-icon {
+  @apply p-2;
+}
+
+/* ==========================================================================
+   Badge / Tag Components
+   ========================================================================== */
+
+.badge {
+  @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
+}
+
+.badge-primary {
+  @apply bg-primary-muted text-primary;
+}
+
+.badge-success {
+  @apply bg-success-bg text-success;
+}
+
+.badge-warning {
+  @apply bg-warning-bg text-warning;
+}
+
+.badge-error {
+  @apply bg-error-bg text-error;
+}
+
+.badge-outline {
+  @apply border border-border text-foreground-muted bg-transparent;
+}
+
+/* ==========================================================================
+   Pagination
+   ========================================================================== */
+
+.pagination {
+  @apply flex items-center justify-center gap-1;
+}
+
+.pagination-btn {
+  @apply px-3 py-1.5 rounded-md text-sm font-medium text-foreground-muted hover:text-foreground hover:bg-background-muted transition-colors duration-fast;
+}
+
+.pagination-btn.active {
+  @apply bg-primary text-white;
+}
+
+.pagination-btn:disabled {
+  @apply opacity-50 cursor-not-allowed;
+}
+
+.pagination-ellipsis {
+  @apply px-2 text-foreground-subtle;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.footer {
+  @apply border-t border-border bg-background-elevated py-8 px-4;
+}
+
+.footer-content {
+  @apply max-w-full mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-foreground-muted;
+}
+
+.footer-links {
+  @apply flex items-center gap-4;
+}
+
+.footer-link {
+  @apply hover:text-foreground transition-colors duration-fast;
+}
+
+/* ==========================================================================
+   Reading Progress Bar
+   ========================================================================== */
+
+.reading-progress {
+  @apply fixed top-0 left-0 right-0 h-0.5 bg-primary z-[var(--z-fixed)] origin-left transform transition-transform duration-fast;
+  transform-origin: left center;
+}
+
+/* ==========================================================================
+   Series Navigation
+   ========================================================================== */
+
+.series-nav {
+  @apply flex items-center justify-between gap-4 p-4 bg-background-elevated border border-border rounded-lg my-6;
+}
+
+.series-nav-item {
+  @apply flex-1 min-w-0;
+}
+
+.series-nav-label {
+  @apply text-xs text-foreground-subtle uppercase tracking-wider mb-1;
+}
+
+.series-nav-title {
+  @apply text-sm font-medium text-foreground truncate;
+}
+
+.series-nav-divider {
+  @apply w-px h-8 bg-border mx-4;
+}
+
+/* ==========================================================================
+   Learning Path Progress
+   ========================================================================== */
+
+.path-progress {
+  @apply mb-6;
+}
+
+.path-progress-header {
+  @apply flex items-center justify-between mb-2;
+}
+
+.path-progress-label {
+  @apply text-sm font-medium text-foreground;
+}
+
+.path-progress-value {
+  @apply text-sm text-foreground-muted font-mono;
+}
+
+.path-progress-bar {
+  @apply h-2 bg-background-muted rounded-full overflow-hidden;
+}
+
+.path-progress-fill {
+  @apply h-full bg-primary rounded-full transition-all duration-normal ease-out;
+}
+
+/* ==========================================================================
+   Graph Visualization
+   ========================================================================== */
+
+.graph-container {
+  @apply w-full h-[70vh] lg:h-[80vh] rounded-lg border border-border bg-background-elevated overflow-hidden;
+}
+
+.graph-controls {
+  @apply flex flex-wrap items-center justify-between gap-4 p-4 bg-background-elevated border border-border rounded-lg mb-4;
+}
+
+.graph-control-group {
+  @apply flex items-center gap-2;
+}
+
+.graph-control-label {
+  @apply text-sm text-foreground-muted;
+}
+
+.graph-control-select {
+  @apply bg-background border border-border rounded-md px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary;
+}
+
+.graph-legend {
+  @apply flex flex-wrap items-center gap-4;
+}
+
+.graph-legend-item {
+  @apply flex items-center gap-1.5 text-sm text-foreground-muted;
+}
+
+.graph-legend-color {
+  @apply w-3 h-3 rounded-full;
+}
+
+/* ==========================================================================
+   Content Meta
+   ========================================================================== */
+
+.content-meta {
+  @apply flex flex-wrap items-center gap-4 mb-6 pb-4 border-b border-border;
+}
+
+.content-meta-item {
+  @apply flex items-center gap-1.5 text-sm text-foreground-muted;
+}
+
+.content-meta-icon {
+  @apply w-4 h-4;
+}
+
+.content-meta-value {
+  @apply font-medium text-foreground;
+}
+
+.content-tags {
+  @apply flex flex-wrap gap-2 mt-4;
+}
+
+/* ==========================================================================
+   Edit Link
+   ========================================================================== */
+
+.edit-link {
+  @apply inline-flex items-center gap-1.5 text-sm text-foreground-muted hover:text-primary transition-colors duration-fast mt-8 pt-4 border-t border-border;
+}
+
+.edit-link:hover {
+  @apply text-primary;
+}
+
+/* ==========================================================================
+   Comments (Giscus)
+   ========================================================================== */
+
+.comments {
+  @apply mt-12 pt-8 border-t border-border;
+}
+
+.comments-title {
+  @apply text-xl font-semibold mb-6;
+}
+
+/* ==========================================================================
+   Error / Empty States
+   ========================================================================== */
+
+.empty-state {
+  @apply flex flex-col items-center justify-center py-16 px-4 text-center;
+}
+
+.empty-state-icon {
+  @apply w-16 h-16 text-foreground-subtle mb-4;
+}
+
+.empty-state-title {
+  @apply text-lg font-medium text-foreground mb-2;
+}
+
+.empty-state-description {
+  @apply text-foreground-muted mb-6 max-w-md;
+}
+
+/* ==========================================================================
+   Loading Skeletons
+   ========================================================================== */
+
+.skeleton {
+  @apply bg-background-muted animate-pulse rounded;
+}
+
+.skeleton-text {
+  @apply h-4 w-full skeleton mb-2;
+}
+
+.skeleton-text:last-child {
+  @apply w-3/4;
+}
+
+.skeleton-title {
+  @apply h-8 w-1/2 skeleton mb-4;
+}
+
+.skeleton-card {
+  @apply p-4 space-y-3;
+}
+
+.skeleton-avatar {
+  @apply w-10 h-10 rounded-full skeleton;
+}
+
+/* ==========================================================================
+   Print Styles
+   ========================================================================== */
+
+@media print {
+  .header,
+  .sidebar,
+  .toc,
+  .footer,
+  .series-nav,
+  .edit-link,
+  .comments,
+  .reading-progress,
+  .no-print {
+    display: none !important;
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .prose {
+    max-width: none !important;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #666;
+  }
+}

@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Design Tokens - CSS Variables
+   统一管理所有设计令牌，支持浅/深色模式无缝切换
+   ========================================================================== */
+
+:root {
+  /* === 基础色板 - Light Mode (默认) === */
+  --color-bg: #ffffff;
+  --color-bg-elevated: #fafafa;
+  --color-bg-muted: #f5f5f5;
+  --color-border: #e5e5e5;
+  --color-border-strong: #d4d4d4;
+
+  --color-fg: #171717;
+  --color-fg-muted: #525252;
+  --color-fg-subtle: #a3a3a3;
+
+  /* === 品牌色 === */
+  --color-primary: #0066cc;
+  --color-primary-hover: #0052a3;
+  --color-primary-muted: #e6f0fa;
+
+  /* === 语义色 === */
+  --color-success: #166534;
+  --color-success-bg: #f0fdf4;
+  --color-warning: #854d0e;
+  --color-warning-bg: #fefce8;
+  --color-error: #991b1b;
+  --color-error-bg: #fef2f2;
+
+  /* === 代码高亮 (Shiki github-light 主题对应) === */
+  --shiki-bg: #ffffff;
+  --shiki-token-comment: #6a737d;
+  --shiki-token-keyword: #d73a49;
+  --shiki-token-function: #6f42c1;
+  --shiki-token-string: #032f62;
+  --shiki-token-number: #005cc5;
+  --shiki-token-type: #22863a;
+  --shiki-token-class: #6f42c1;
+  --shiki-token-constant: #005cc5;
+  --shiki-token-variable: #e36209;
+  --shiki-token-operator: #d73a49;
+  --shiki-token-punctuation: #24292e;
+  --shiki-token-property: #005cc5;
+  --shiki-token-tag: #22863a;
+  --shiki-token-attribute: #e36209;
+
+  /* === 间距系统 === */
+  --space-unit: 4px;
+  --space-xs: calc(var(--space-unit) * 1);   /* 4px */
+  --space-sm: calc(var(--space-unit) * 2);   /* 8px */
+  --space-md: calc(var(--space-unit) * 3);   /* 12px */
+  --space-lg: calc(var(--space-unit) * 4);   /* 16px */
+  --space-xl: calc(var(--space-unit) * 6);   /* 24px */
+  --space-2xl: calc(var(--space-unit) * 8);  /* 32px */
+  --space-3xl: calc(var(--space-unit) * 12); /* 48px */
+
+  /* === 圆角 === */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* === 阴影 === */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* === 字体 === */
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', 'Fira Code', 'SF Mono', Monaco, Consolas, monospace;
+  --font-serif: 'Charter', 'Georgia', 'Times New Roman', serif;
+
+  /* === 容器宽度 === */
+  --container-narrow: 640px;   /* 文章正文 */
+  --container-wide: 960px;     /* 列表页 */
+  --container-full: 1280px;    /* 图谱/全屏 */
+
+  /* === 过渡动画 === */
+  --transition-fast: 120ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+
+  /* === Z-Index 层级 === */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-fixed: 300;
+  --z-modal-backdrop: 400;
+  --z-modal: 500;
+  --z-popover: 600;
+  --z-toast: 700;
+  --z-tooltip: 800;
+
+  /* === 布局尺寸 === */
+  --header-height: 64px;
+  --sidebar-width: 280px;
+  --sidebar-collapsed-width: 64px;
+  --toc-width: 240px;
+  --content-max-width: var(--container-narrow);
+}
+
+/* === Dark Mode === */
+[data-theme="dark"] {
+  --color-bg: #0a0a0a;
+  --color-bg-elevated: #171717;
+  --color-bg-muted: #262626;
+  --color-border: #2e2e2e;
+  --color-border-strong: #404040;
+
+  --color-fg: #fafafa;
+  --color-fg-muted: #a3a3a3;
+  --color-fg-subtle: #737373;
+
+  --color-primary: #60a5fa;
+  --color-primary-hover: #93c5fd;
+  --color-primary-muted: #1e3a5f;
+
+  --color-success: #4ade80;
+  --color-success-bg: #052e16;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #422006;
+  --color-error: #f87171;
+  --color-error-bg: #450a0a;
+
+  /* Shiki github-dark 对应 */
+  --shiki-bg: #1e1e1e;
+  --shiki-token-comment: #8b949e;
+  --shiki-token-keyword: #f97583;
+  --shiki-token-function: #d2a8ff;
+  --shiki-token-string: #a5d6ff;
+  --shiki-token-number: #79c0ff;
+  --shiki-token-type: #7ee787;
+  --shiki-token-class: #d2a8ff;
+  --shiki-token-constant: #79c0ff;
+  --shiki-token-variable: #ffa657;
+  --shiki-token-operator: #f97583;
+  --shiki-token-punctuation: #e2e8f0;
+  --shiki-token-property: #79c0ff;
+  --shiki-token-tag: #7ee787;
+  --shiki-token-attribute: #ffa657;
+}
+
+/* === 系统偏好检测 (当用户未手动选择时) === */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0a0a0a;
+    --color-bg-elevated: #171717;
+    --color-bg-muted: #262626;
+    --color-border: #2e2e2e;
+    --color-border-strong: #404040;
+
+    --color-fg: #fafafa;
+    --color-fg-muted: #a3a3a3;
+    --color-fg-subtle: #737373;
+
+    --color-primary: #60a5fa;
+    --color-primary-hover: #93c5fd;
+    --color-primary-muted: #1e3a5f;
+
+    --color-success: #4ade80;
+    --color-success-bg: #052e16;
+    --color-warning: #fbbf24;
+    --color-warning-bg: #422006;
+    --color-error: #f87171;
+    --color-error-bg: #450a0a;
+
+    --shiki-bg: #1e1e1e;
+    --shiki-token-comment: #8b949e;
+    --shiki-token-keyword: #f97583;
+    --shiki-token-function: #d2a8ff;
+    --shiki-token-string: #a5d6ff;
+    --shiki-token-number: #79c0ff;
+    --shiki-token-type: #7ee787;
+    --shiki-token-class: #d2a8ff;
+    --shiki-token-constant: #79c0ff;
+    --shiki-token-variable: #ffa657;
+    --shiki-token-operator: #f97583;
+    --shiki-token-punctuation: #e2e8f0;
+    --shiki-token-property: #79c0ff;
+    --shiki-token-tag: #7ee787;
+    --shiki-token-attribute: #ffa657;
+  }
+}
+
+/* === 打印样式优化 === */
+@media print {
+  :root {
+    --color-bg: #ffffff;
+    --color-fg: #000000;
+    --color-border: #cccccc;
+    --color-primary: #000000;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .prose {
+    max-width: none !important;
+  }
+
+  pre {
+    page-break-inside: avoid;
+    border: 1px solid #ccc;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #666;
+  }
+}
+
+/* === 减少动画偏好 === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

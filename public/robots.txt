@@ -1,0 +1,13 @@
+# robots.txt for xun-meng-ren-react
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://xunmeng.dev/sitemap.xml
+
+# Disallow private/admin areas
+Disallow: /api/
+Disallow: /_next/
+Disallow: /content/
+Disallow: /node_modules/
+Disallow: /.git/
