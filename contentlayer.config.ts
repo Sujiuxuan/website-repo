@@ -2,7 +2,6 @@ import { defineDocumentType, makeSource } from 'contentlayer2/source-files';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeKatex from 'rehype-katex';
-// import rehypeMermaid from 'rehype-mermaid';
 import remarkGfm from 'remark-gfm';
 
 export const Doc = defineDocumentType(() => ({
@@ -32,15 +31,22 @@ export const Doc = defineDocumentType(() => ({
   },
   computedFields: {
     url: { type: 'string', resolve: (doc) => `/docs/${doc.category}/${doc.slug}` },
-    readingTime: { type: 'string', resolve: (doc) => `${Math.ceil(doc.body.rawContent.length / 500)} min read` },
-    wordCount: { type: 'number', resolve: (doc) => doc.body.rawContent.split(/\s+/).length },
+    readingTime: { type: 'string', resolve: (doc) => {
+      const content = doc.body?.rawContent || '';
+      return `${Math.ceil(content.length / 500)} min read`;
+    } },
+    wordCount: { type: 'number', resolve: (doc) => {
+      const content = doc.body?.rawContent || '';
+      return content.split(/\s+/).length;
+    } },
     headings: {
       type: 'json',
       resolve: (doc) => {
+        const content = doc.body?.rawContent || '';
         const regex = /^(#{2,4})\s+(.+)$/gm;
         const headings = [];
         let match;
-        while ((match = regex.exec(doc.body.rawContent)) !== null) {
+        while ((match = regex.exec(content)) !== null) {
           headings.push({ level: match[1].length, text: match[2].trim() });
         }
         return headings;
@@ -138,7 +144,6 @@ export default makeSource({
       rehypeSlug,
       [rehypeAutolinkHeadings, { behavior: 'wrap' }],
       rehypeKatex,
-      // rehypeMermaid,
     ],
   },
   onSuccess: async (importData) => {
