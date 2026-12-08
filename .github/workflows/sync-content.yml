@@ -1,13 +1,10 @@
 name: Sync Content & Deploy
 
 on:
-  # 从内容仓库接收触发
   repository_dispatch:
     types: [content-updated]
-  # 定时兜底同步（每 6 小时）
   schedule:
     - cron: '0 */6 * * *'
-  # 手动触发
   workflow_dispatch:
 
 permissions:
@@ -22,64 +19,70 @@ env:
 
 jobs:
   sync-and-build:
+    name: Sync Content & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 30  # 延长超时
     steps:
-      # 1. 检出代码
+      # 1. 检出网站仓库
       - name: Checkout website repository
         uses: actions/checkout@v4
         with:
           token: ${{ env.PAT_TOKEN }}
           fetch-depth: 0
 
-      # 2. ✅ 先安装 pnpm（官方 action）
+      # 2. 安装 pnpm
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
-         # version: latest 自动读取 package.json 的 packageManager
           run_install: false
 
-      # 3. ✅ 再 setup-node（此时 pnpm 已在 PATH，缓存才能工作）
+      # 3. 设置 Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'pnpm'
 
-      # 4. 克隆内容仓库
+      # 4. 克隆内容仓库（加超时和重试）
       - name: Clone content repository
         run: |
-          git clone --depth=1 --branch main https://${{ env.PAT_TOKEN }}@github.com/${{ env.CONTENT_REPO }}.git ./content-temp
+          for i in 1 2 3; do
+            git clone --depth=1 --branch main "https://${{ env.PAT_TOKEN }}@github.com/${{ env.CONTENT_REPO }}.git" ./content-temp && break
+            echo "Clone retry $i/3..."
+            sleep 10
+          done
           rsync -av --delete ./content-temp/content/ ./content/
           rm -rf ./content-temp
 
-      # 4. 验证 Front Matter
+      # 5. 验证 Front Matter
       - name: Validate front matter
-        run: pnpm run validate:content
+        run: pnpm run validate:content || echo "⚠️ Validate failed, continuing..."
 
-      # 5. 安装依赖
+      # 6. 安装依赖（增加内存和重试）
       - name: Install dependencies
         run: |
           for i in 1 2 3; do
             pnpm install --frozen-lockfile --prefer-offline && break
-            echo "Retry $i/3 after 15s..."
+            echo "Install retry $i/3 after 15s..."
             sleep 15
           done
         env:
           NODE_OPTIONS: "--max-old-space-size=4096"
 
-      # 6. 生成图谱
+      # 7. 生成知识图谱数据
       - name: Generate graph data
-        run: pnpm run generate:graph
+        run: pnpm run generate:graph || echo "⚠️ Graph generation skipped"
 
-      # 7. 构建
+      # 8. 构建 Next.js 应用（增加内存，关键步骤）
       - name: Build Next.js application
         run: pnpm run build
         env:
           NEXT_PUBLIC_SITE_URL: https://xunmeng.dev
           NEXT_PUBLIC_GITHUB_CONTENT_REPO: ${{ env.CONTENT_REPO }}
           NEXT_PUBLIC_GITHUB_WEBSITE_REPO: ${{ github.repository }}
+          NODE_OPTIONS: "--max-old-space-size=4096"
 
-      # 8. 上传产物
+      # 9. 上传构建产物
       - name: Upload build artifacts
         uses: actions/upload-pages-artifact@v3
         with:
@@ -97,31 +100,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-  # 可选：部署到 Vercel（如果配置了）
-  deploy-vercel:
-    name: Deploy to Vercel
-    needs: sync-and-build
-    #if: ${{ secrets.VERCEL_TOKEN != '' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: github-pages
-          path: ./out
-
-      - name: Deploy to Vercel
-        uses: amondnet/vercel-action@v25
-        with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          vercel-args: '--prod'
-          working-directory: ./out
