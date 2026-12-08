@@ -38,7 +38,10 @@ jobs:
           token: ${{ env.PAT_TOKEN }}
           path: ./content
           fetch-depth: 0
-
+      # 清除 contentlayer 缓存（避免旧缓存导致 computed fields 报错）
+      - name: Clear contentlayer cache
+        run: rm -rf .contentlayer
+        
       # 3. 安装 pnpm
       - name: Install pnpm
         uses: pnpm/action-setup@v4
