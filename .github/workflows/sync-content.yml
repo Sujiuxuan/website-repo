@@ -48,11 +48,11 @@ jobs:
         env:
           GH_TOKEN: ${{ env.PAT_TOKEN }}
         run: |
-          echo "${{ env.PAT_TOKEN }}" | gh auth login --with-token
+          echo '${{ env.PAT_TOKEN }}' | gh auth login --with-token --hostname github.com
           gh repo clone ${{ env.CONTENT_REPO }} ./content-temp -- --depth=1 --branch main
           rsync -av --delete ./content-temp/content/ ./content/
           rm -rf ./content-temp
-
+          
       # 5. 验证 Front Matter
       - name: Validate front matter
         run: pnpm run validate:content || echo "⚠️ Validate failed, continuing..."
