@@ -2,7 +2,7 @@ import { defineDocumentType, makeSource } from 'contentlayer2/source-files';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeKatex from 'rehype-katex';
-import rehypeMermaid from 'rehype-mermaid';
+// import rehypeMermaid from 'rehype-mermaid';
 import remarkGfm from 'remark-gfm';
 
 export const Doc = defineDocumentType(() => ({
@@ -138,7 +138,7 @@ export default makeSource({
       rehypeSlug,
       [rehypeAutolinkHeadings, { behavior: 'wrap' }],
       rehypeKatex,
-      rehypeMermaid,
+      // rehypeMermaid,
     ],
   },
   onSuccess: async (importData) => {
