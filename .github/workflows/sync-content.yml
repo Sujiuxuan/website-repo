@@ -21,58 +21,52 @@ jobs:
   sync-and-build:
     name: Sync Content & Build
     runs-on: ubuntu-latest
-    timeout-minutes: 30  # 延长超时
+    timeout-minutes: 30
     steps:
-      # 1. 检出网站仓库
+      # 1. 检出网站仓库（源码）
       - name: Checkout website repository
         uses: actions/checkout@v4
         with:
           token: ${{ env.PAT_TOKEN }}
           fetch-depth: 0
 
-      # 2. 安装 pnpm
+      # 2. 检出内容仓库到 ./content 目录（关键！）
+      - name: Checkout content repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CONTENT_REPO }}
+          token: ${{ env.PAT_TOKEN }}
+          path: ./content
+          fetch-depth: 0
+
+      # 3. 安装 pnpm
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           run_install: false
 
-      # 3. 设置 Node.js
+      # 4. 设置 Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'pnpm'
 
-      # 4. 克隆内容仓库（使用 gh CLI，避免 Token 特殊字符导致 URL 错误）
-      - name: Clone content repository
-        env:
-          GH_TOKEN: ${{ env.PAT_TOKEN }}
-        run: |
-          echo '${{ env.PAT_TOKEN }}' | gh auth login --with-token --hostname github.com
-          gh repo clone ${{ env.CONTENT_REPO }} ./content-temp -- --depth=1 --branch main
-          rsync -av --delete ./content-temp/content/ ./content/
-          rm -rf ./content-temp
-          
-      # 5. 验证 Front Matter
+      # 5. 验证 Front Matter（可选，失败不阻断）
       - name: Validate front matter
         run: pnpm run validate:content || echo "⚠️ Validate failed, continuing..."
 
-      # 6. 安装依赖（增加内存和重试）
+      # 6. 安装依赖
       - name: Install dependencies
-        run: |
-          for i in 1 2 3; do
-            pnpm install --frozen-lockfile --prefer-offline && break
-            echo "Install retry $i/3 after 15s..."
-            sleep 15
-          done
+        run: pnpm install --frozen-lockfile --prefer-offline
         env:
           NODE_OPTIONS: "--max-old-space-size=4096"
 
-      # 7. 生成知识图谱数据
+      # 7. 生成知识图谱数据（可选，失败不阻断）
       - name: Generate graph data
         run: pnpm run generate:graph || echo "⚠️ Graph generation skipped"
 
-      # 8. 构建 Next.js 应用（增加内存，关键步骤）
+      # 8. 构建 Next.js 应用
       - name: Build Next.js application
         run: pnpm run build
         env:
