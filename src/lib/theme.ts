@@ -88,7 +88,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return null;
   }
 
-  const ctxValue = { theme, resolvedTheme, setTheme, toggleTheme };
+  const ctxValue = {
+    theme: theme,
+    resolvedTheme: resolvedTheme,
+    setTheme: setTheme,
+    toggleTheme: toggleTheme,
+  };
+
   return (
     <ThemeContext.Provider value={ctxValue}>
       {children}
