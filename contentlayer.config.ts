@@ -31,26 +31,44 @@ export const Doc = defineDocumentType(() => ({
   },
   computedFields: {
     url: { type: 'string', resolve: (doc) => `/docs/${doc.category}/${doc.slug}` },
-    readingTime: { type: 'string', resolve: (doc) => {
-      const content = doc.body?.rawContent || '';
-      return `${Math.ceil(content.length / 500)} min read`;
-    } },
-    wordCount: { type: 'number', resolve: (doc) => {
-      const content = doc.body?.rawContent || '';
-      return content.split(/\s+/).length;
-    } },
-    headings: {
-      type: 'json',
+    readingTime: { 
+      type: 'string', 
       resolve: (doc) => {
-        const content = doc.body?.rawContent || '';
-        const regex = /^(#{2,4})\s+(.+)$/gm;
-        const headings = [];
-        let match;
-        while ((match = regex.exec(content)) !== null) {
-          headings.push({ level: match[1].length, text: match[2].trim() });
+        try {
+          const content = doc.body?.rawContent || '';
+          return `${Math.ceil(content.length / 500)} min read`;
+        } catch {
+          return '0 min read';
         }
-        return headings;
-      },
+      } 
+    },
+    wordCount: { 
+      type: 'number', 
+      resolve: (doc) => {
+        try {
+          const content = doc.body?.rawContent || '';
+          return content.split(/\s+/).length;
+        } catch {
+          return 0;
+        }
+      } 
+    },
+    headings: { 
+      type: 'json', 
+      resolve: (doc) => {
+        try {
+          const content = doc.body?.rawContent || '';
+          const regex = /^(#{2,4})\s+(.+)$/gm;
+          const headings = [];
+          let match;
+          while ((match = regex.exec(content)) !== null) {
+            headings.push({ level: match[1]?.length ?? 0, text: match[2]?.trim() ?? '' });
+          }
+          return headings;
+        } catch {
+          return [];
+        }
+      } 
     },
   },
 }));
@@ -147,6 +165,11 @@ export default makeSource({
     ],
   },
   onSuccess: async (importData) => {
-    console.log(`Contentlayer built successfully: ${importData.documents.length} documents`);
+    try {
+      const count = importData?.documents?.length ?? 0;
+      console.log(`Contentlayer built successfully: ${count} documents`);
+    } catch {
+      console.log('Contentlayer built successfully');
+    }
   },
 });
