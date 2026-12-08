@@ -60,10 +60,12 @@ jobs:
       - name: Install dependencies
         run: |
           for i in 1 2 3; do
-            pnpm install --frozen-lockfile && break
-            echo "Retry $i/3..."
-            sleep 10
+            pnpm install --frozen-lockfile --prefer-offline && break
+            echo "Retry $i/3 after 15s..."
+            sleep 15
           done
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
 
       # 6. 生成图谱
       - name: Generate graph data
