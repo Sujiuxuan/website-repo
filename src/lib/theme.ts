@@ -85,11 +85,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   if (!mounted) {
-    return (
-      <ThemeContext.Provider value={{ theme: 'system', resolvedTheme: 'light', setTheme: () => {}, toggleTheme: () => {} }}>
-        {children}
-      </ThemeContext.Provider>
-    );
+    return null;
   }
 
   return (

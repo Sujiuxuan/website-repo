@@ -1,14 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Metadata } from 'next';
 import { cn } from '@/lib/utils';
 import { Search, X, Filter, Tag, BookOpen, GitBranch, Clock, ArrowRight, Loader2 } from 'lucide-react';
-
-export const metadata: Metadata = {
-  title: '全文搜索',
-  description: '搜索文档、系列教程、学习路径、标签等所有内容',
-};
 
 export default function SearchPage() {
   const [query, setQuery] = useState('');

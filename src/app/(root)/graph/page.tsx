@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Metadata } from 'next';
-import ForceGraph3D from '3d-force-graph';
 import { cn } from '@/lib/utils';
 import { buildGraphData, GraphData } from '@/lib/content';
-import { Search, Filter, Layers, Maximize, Minimize, Download, RotateCcw, Target, Tag, FolderGit2, BookOpen } from 'lucide-react';
+import { Search, Filter, Layers, Maximize, Minimize, Download, RotateCcw, Target, Tag, FolderGit2, BookOpen, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: '知识图谱',
@@ -36,6 +35,8 @@ export default function GraphPage() {
   const [filter, setFilter] = useState<{ type?: string; search: string }>({ search: '' });
   const [layout, setLayout] = useState<'3d' | '2d'>('3d');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [THREE, setTHREE] = useState<any>(null);
+  const [ForceGraphLib, setForceGraphLib] = useState<any>(null);
 
   // 加载图谱数据
   useEffect(() => {
@@ -43,22 +44,32 @@ export default function GraphPage() {
     setGraphData(data);
   }, []);
 
+  // 加载动态库
+  useEffect(() => {
+    const loadLibs = async () => {
+      const [threeModule, forceGraphModule] = await Promise.all([
+        import('three'),
+        layout === '3d' ? import('3d-force-graph') : import('force-graph'),
+      ]);
+      setTHREE(threeModule.default || threeModule);
+      setForceGraphLib(forceGraphModule.default || forceGraphModule);
+    };
+    loadLibs();
+  }, [layout]);
+
   // 初始化图谱
   useEffect(() => {
-    if (!graphRef.current || !graphData) return;
+    if (!graphRef.current || !graphData || !THREE || !ForceGraphLib) return;
 
-    const Graph = layout === '3d' ? ForceGraph3D : (await import('force-graph')).default;
-
-    const graph = Graph()(graphRef.current)
+    const graph = ForceGraphLib()(graphRef.current)
       .graphData(graphData)
       .nodeId('id')
       .nodeLabel('label')
       .nodeColor((node: any) => node.color || NODE_COLORS[node.type as keyof typeof NODE_COLORS] || '#6366f1')
       .nodeVal((node: any) => node.value || NODE_SIZES[node.type as keyof typeof NODE_SIZES] || 4)
       .nodeThreeObject((node: any) => {
-        // 自定义节点渲染
-        const sprite = new (await import('three')).Sprite(
-          new (await import('three')).SpriteMaterial({
+        const sprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
             color: node.color || NODE_COLORS[node.type as keyof typeof NODE_COLORS] || '#6366f1',
             transparent: true,
             opacity: 0.9,
@@ -88,16 +99,12 @@ export default function GraphPage() {
       .enableNavigationControls(true)
       .enablePointerInteraction(true);
 
-    // 3D 特有配置
     if (layout === '3d') {
-      graph
-        .nodeThreeObjectExtend(true)
-        .enableNavigationControls(true);
+      graph.nodeThreeObjectExtend(true).enableNavigationControls(true);
     }
 
     graphInstanceRef.current = graph;
 
-    // 自动缩放适应
     setTimeout(() => {
       graph.zoomToFit(100, 500);
     }, 500);
@@ -105,7 +112,7 @@ export default function GraphPage() {
     return () => {
       graphInstanceRef.current = null;
     };
-  }, [graphRef.current, graphData, layout]);
+  }, [graphRef.current, graphData, THREE, ForceGraphLib, layout]);
 
   // 过滤节点
   useEffect(() => {
@@ -246,7 +253,6 @@ export default function GraphPage() {
           aria-label="知识图谱可视化"
         />
 
-        {/* Legend */}
         <div className="graph-legend" role="legend" aria-label="图例">
           <div className="legend-item">
             <span className="legend-color" style={{ backgroundColor: NODE_COLORS.doc }} />
@@ -270,7 +276,6 @@ export default function GraphPage() {
           </div>
         </div>
 
-        {/* Node Detail Panel */}
         {selectedNode && (
           <div className="node-detail-panel" role="dialog" aria-label="节点详情">
             <div className="node-detail-header">
@@ -317,7 +322,6 @@ export default function GraphPage() {
         )}
       </div>
 
-      {/* Instructions */}
       <div className="graph-instructions">
         <h3>操作说明</h3>
         <ul>
@@ -330,10 +334,4 @@ export default function GraphPage() {
       </div>
     </div>
   );
-}
-
-// 动态导入 force-graph (2D 版本)
-async function importForceGraph2D() {
-  const module = await import('force-graph');
-  return module.default;
 }
