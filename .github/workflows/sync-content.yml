@@ -58,7 +58,12 @@ jobs:
 
       # 5. 安装依赖
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: |
+          for i in 1 2 3; do
+            pnpm install --frozen-lockfile && break
+            echo "Retry $i/3..."
+            sleep 10
+          done
 
       # 6. 生成图谱
       - name: Generate graph data
