@@ -43,14 +43,12 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'pnpm'
 
-      # 4. 克隆内容仓库（加超时和重试）
+      # 4. 克隆内容仓库
       - name: Clone content repository
         run: |
-          for i in 1 2 3; do
-            git clone --depth=1 --branch main "https://${{ env.PAT_TOKEN }}@github.com/${{ env.CONTENT_REPO }}.git" ./content-temp && break
-            echo "Clone retry $i/3..."
-            sleep 10
-          done
+          # 使用 x-access-token 避免 Token 特殊字符导致 URL 解析错误
+          git config --global url."https://x-access-token:${{ env.PAT_TOKEN }}@github.com/".insteadOf "https://github.com/"
+          git clone --depth=1 --branch main https://github.com/${{ env.CONTENT_REPO }}.git ./content-temp
           rsync -av --delete ./content-temp/content/ ./content/
           rm -rf ./content-temp
 
