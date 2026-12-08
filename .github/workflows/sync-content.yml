@@ -16,7 +16,7 @@ permissions:
   id-token: write
 
 env:
-  CONTENT_REPO: ${{ secrets.CONTENT_REPO || 'xunmeng/xun-meng-ren-content' }}
+  CONTENT_REPO: ${{ secrets.CONTENT_REPO || 'xunmeng/study-md-repository' }}
   PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
   NODE_VERSION: '20'
 
@@ -107,7 +107,7 @@ jobs:
   deploy-vercel:
     name: Deploy to Vercel
     needs: sync-and-build
-    if: ${{ secrets.VERCEL_TOKEN != '' }}
+    #if: ${{ secrets.VERCEL_TOKEN != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
