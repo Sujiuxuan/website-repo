@@ -22,61 +22,49 @@ env:
 
 jobs:
   sync-and-build:
-    name: Sync Content & Build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      # 1. 检出网站仓库
+      # 1. 检出代码
       - name: Checkout website repository
         uses: actions/checkout@v4
         with:
           token: ${{ env.PAT_TOKEN }}
           fetch-depth: 0
 
-      # 2. 设置 Node.js
+      # 2. ✅ 先安装 pnpm（官方 action）
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: latest
+          run_install: false
+
+      # 3. ✅ 再 setup-node（此时 pnpm 已在 PATH，缓存才能工作）
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'pnpm'
 
-      # 3. 安装 pnpm
-      - name: Install pnpm
-        # run: corepack enable pnpm && corepack prepare pnpm@latest --activate
-        # ✅ 修正：使用官方 pnpm action
-        uses: pnpm/action-setup@v4
-        with:
-          version: latest
-          run_install: false
-
       # 4. 克隆内容仓库
       - name: Clone content repository
         run: |
           git clone --depth=1 --branch main https://${{ env.PAT_TOKEN }}@github.com/${{ env.CONTENT_REPO }}.git ./content-temp
-
-      # 5. 同步内容文件
-      - name: Sync content files
-        run: |
-          # 删除旧内容目录
-          rm -rf ./content
-          # 复制新内容
-          cp -r ./content-temp/content ./content
-          # 清理临时目录
+          rsync -av --delete ./content-temp/content/ ./content/
           rm -rf ./content-temp
 
-      # 6. 验证 Front Matter
+      # 4. 验证 Front Matter
       - name: Validate front matter
         run: pnpm run validate:content
 
-      # 7. 安装依赖
+      # 5. 安装依赖
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # 8. 生成知识图谱数据
+      # 6. 生成图谱
       - name: Generate graph data
         run: pnpm run generate:graph
 
-      # 9. 构建 Next.js 应用
+      # 7. 构建
       - name: Build Next.js application
         run: pnpm run build
         env:
@@ -84,7 +72,7 @@ jobs:
           NEXT_PUBLIC_GITHUB_CONTENT_REPO: ${{ env.CONTENT_REPO }}
           NEXT_PUBLIC_GITHUB_WEBSITE_REPO: ${{ github.repository }}
 
-      # 10. 上传构建产物
+      # 8. 上传产物
       - name: Upload build artifacts
         uses: actions/upload-pages-artifact@v3
         with:
