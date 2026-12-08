@@ -164,9 +164,9 @@ export default makeSource({
       rehypeKatex,
     ],
   },
-  onSuccess: async (importData) => {
+  onSuccess: async (importData: any) => {
     try {
-      const count = importData?.documents?.length ?? 0;
+      const count = importData?.documents?.length ?? importData?.allDocuments?.length ?? 0;
       console.log(`Contentlayer built successfully: ${count} documents`);
     } catch {
       console.log('Contentlayer built successfully');
