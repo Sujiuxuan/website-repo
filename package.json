@@ -3,14 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "contentlayer build && next build",
+    "dev": "contentlayer2 build && next dev",
+    "build": "contentlayer2 build && next build",
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
     "validate:content": "tsx scripts/validate-frontmatter.ts",
     "generate:graph": "tsx scripts/generate-graph.ts",
-    "postinstall": "contentlayer build"
+    "postinstall": "contentlayer2 build"
   },
   "dependencies": {
     "next": "^14.2.0",
