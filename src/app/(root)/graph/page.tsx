@@ -6,11 +6,6 @@ import { cn } from '@/lib/utils';
 import { buildGraphData, GraphData } from '@/lib/content';
 import { Search, Filter, Layers, Maximize, Minimize, Download, RotateCcw, Target, Tag, FolderGit2, BookOpen, ArrowRight } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: '知识图谱',
-  description: '可视化技术知识关联网络，发现隐性联系，构建立体知识体系',
-};
-
 const NODE_COLORS = {
   doc: '#3b82f6',
   series: '#8b5cf6',
